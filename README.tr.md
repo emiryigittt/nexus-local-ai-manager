@@ -70,6 +70,15 @@ Temiz bilgisayarda kurulum testi bekliyor. [Son yerel doğrulama](docs/PREPUBLIC
 
 Bu depoda **Code → Download ZIP** ile indir, arşivi çıkar ve çıkan klasörde terminal aç:
 
+Git kullanıyorsan depoyu klonlayabilirsin:
+
+```powershell
+git clone https://github.com/emiryigittt/nexus-local-ai-manager.git
+cd nexus-local-ai-manager
+```
+
+Ardından Nexus'u kur ve başlat:
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt

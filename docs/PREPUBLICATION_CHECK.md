@@ -27,7 +27,7 @@ GitHub CI yükleme sonrasında ayrıca doğrulanmalı.
 
 ## Repository presentation / Depo sunumu
 
-Chosen name / Seçilen ad: `nexus-local-ai`
+Repository / Depo: [nexus-local-ai-manager](https://github.com/emiryigittt/nexus-local-ai-manager)
 
 Suggested About description / About açıklaması:
 

@@ -75,6 +75,15 @@ compatibility check is pending. See the [latest local verification](docs/PREPUBL
 Download this repository using **Code → Download ZIP**, extract it, then open a
 terminal in the extracted folder. Run:
 
+With Git, you can instead clone the repository:
+
+```powershell
+git clone https://github.com/emiryigittt/nexus-local-ai-manager.git
+cd nexus-local-ai-manager
+```
+
+Then install and start Nexus:
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
