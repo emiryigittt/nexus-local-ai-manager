@@ -8,22 +8,24 @@ import re
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from starlette.responses import StreamingResponse
+from starlette.responses import JSONResponse, StreamingResponse
 
 from backend.actions import action_registry
+from backend.agent_task import decompose_goal
+from backend.auth_policy import is_loopback_host, normalize_host, token_matches
 from backend.chat_context import recent_turns
 from backend.config import settings
 from backend.conversation_summaries import update_rolling_summary
 from backend.conversations import conversation_repository
 from backend.documents import document_repository
 from backend.embeddings import embed_texts
+from backend.hardware import get_hardware_info
 from backend.identity import identity_instruction, profile_context, profile_memories
 from backend.mcp_client import MCPServerConfig, mcp_config_store, mcp_manager
 from backend.memory import memory_repository
@@ -31,8 +33,15 @@ from backend.memory_jobs import memory_job_status
 from backend.memory_learning import learn_from_turn
 from backend.memory_retrieval import retrieve_memories
 from backend.model_output import VisibleAnswer
-from backend.providers import discover_providers, probe_provider, select_provider
+from backend.model_router import classify_task, select_model_for_task
+from backend.providers import (
+    detect_model_capabilities,
+    discover_providers,
+    probe_provider,
+    select_provider,
+)
 from backend.search_engine import conduct_deep_research
+from backend.templates import list_templates
 from backend.tool_registry import tool_registry
 from backend.tool_security import (
     PermissionRequired,
@@ -44,7 +53,10 @@ from backend.user_settings import ProviderProfile, settings_store
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    """Reap MCP children spawned by this process before it exits."""
+    """Refuse an unauthenticated network bind, then reap MCP children on exit."""
+    problem = settings.binding_error
+    if problem:
+        raise RuntimeError(problem)
     yield
     await mcp_manager.shutdown()
 
@@ -62,8 +74,54 @@ app.add_middleware(
         f"http://localhost:{settings.backend_port}",
     ],
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["Content-Type", "Authorization"],
+    allow_headers=["Content-Type", "Authorization", "X-Nexus-Token"],
 )
+
+
+def _host_header_name(raw: str) -> str:
+    """Lower-case the host part of a ``Host`` header, IPv6 brackets included."""
+    if raw.startswith("["):
+        return normalize_host(raw.split("]", 1)[0] + "]")
+    return normalize_host(raw.split(":", 1)[0])
+
+
+@app.middleware("http")
+async def local_security_middleware(request: Request, call_next):
+    # 1. Host header validation to mitigate DNS rebinding attacks. A request with
+    # no Host header is refused as well: this check has to fail closed.
+    host_header = _host_header_name(request.headers.get("host", ""))
+    if not host_header:
+        return JSONResponse(
+            status_code=400,
+            content={"detail": "Invalid Host header; access denied."},
+        )
+    if not is_loopback_host(host_header) and host_header != normalize_host(
+        settings.backend_host
+    ):
+        return JSONResponse(
+            status_code=400,
+            content={"detail": "Invalid Host header; access denied."},
+        )
+
+    # 2. Token check. A non-loopback bind always requires the token, so an
+    # accidental NEXUS_BACKEND_HOST=0.0.0.0 can never serve the API unauthenticated.
+    if settings.api_token or settings.require_token:
+        exempt_paths = {"/health", "/docs", "/openapi.json", "/redoc"}
+        if request.url.path not in exempt_paths:
+            token = ""
+            auth_header = request.headers.get("authorization", "")
+            if auth_header.lower().startswith("bearer "):
+                token = auth_header[7:].strip()
+            else:
+                token = request.headers.get("x-nexus-token", "").strip()
+
+            if not token_matches(settings.api_token, token):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Unauthorized: Invalid or missing API token."},
+                )
+
+    return await call_next(request)
 
 
 class ContextMessage(BaseModel):
@@ -170,15 +228,56 @@ class MCPServerCreate(BaseModel):
     command: str = Field(min_length=1, max_length=1000)
     args: list[str] = Field(default_factory=list, max_length=50)
     enabled: bool = True
+    env: dict[str, str] = Field(default_factory=dict)
+    cwd: str | None = Field(default=None, max_length=1000)
 
 
 class ToolCall(BaseModel):
     arguments: dict[str, Any] = Field(default_factory=dict)
     consent: str | None = Field(default=None, pattern="^(once|always|deny)$")
+    # A server-issued, single-use ticket. Required by per-invocation tools.
+    consent_token: str | None = Field(default=None, max_length=200)
 
 
 class FilesystemScope(BaseModel):
     path: str = Field(min_length=1, max_length=2000)
+    consent: str | None = Field(default=None, pattern="^(once|always|deny)$")
+    consent_token: str | None = Field(default=None, max_length=200)
+
+
+class PromptClassifyRequest(BaseModel):
+    prompt: str = Field(min_length=1, max_length=50_000)
+
+
+class ModelSelectRequest(BaseModel):
+    task_category: str
+    available_models: list[str] = Field(default_factory=list)
+    default_model: str = ""
+
+
+class AgentGoalRequest(BaseModel):
+    goal: str = Field(min_length=1, max_length=5000)
+
+
+class WorkspaceDiffRequest(BaseModel):
+    root: str
+    path: str
+    content: str
+
+
+class WorkspaceApplyRequest(BaseModel):
+    root: str
+    path: str
+    content: str
+    consent: str | None = Field(default=None, pattern="^(once|always|deny)$")
+    consent_token: str | None = Field(default=None, max_length=200)
+
+
+class ConsentRequestCreate(BaseModel):
+    """Ask the backend to record an approval request. Never executes a tool."""
+
+    tool_id: str = Field(min_length=1, max_length=200)
+    arguments: dict[str, Any] = Field(default_factory=dict)
 
 
 def _provider_for(data: ChatRequest) -> ProviderProfile:
@@ -601,6 +700,125 @@ async def get_preferences() -> dict[str, Any]:
     return asdict(settings_store.load())
 
 
+@app.get("/api/v1/settings/export")
+async def export_settings() -> dict[str, Any]:
+    prefs = asdict(settings_store.load())
+    return {
+        "format": "nexus_settings_export",
+        "version": 1,
+        "preferences": prefs,
+    }
+
+
+@app.post("/api/v1/settings/import")
+async def import_settings(payload: dict[str, Any]) -> dict[str, Any]:
+    raw_prefs = payload.get("preferences") if "preferences" in payload else payload
+    if not isinstance(raw_prefs, dict):
+        raise HTTPException(status_code=422, detail="Invalid settings export format.")
+    try:
+        from backend.user_settings import UserPreferences
+        imported = UserPreferences.from_dict(raw_prefs)
+        settings_store.save(imported)
+        return {"status": "imported", "preferences": asdict(imported)}
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Failed to import settings: {exc}") from exc
+
+
+@app.get("/api/v1/templates")
+async def get_templates() -> list[dict[str, Any]]:
+    return list_templates()
+
+
+@app.get("/api/v1/models/capabilities")
+async def get_model_capabilities(model_id: str = Query(...)) -> dict[str, Any]:
+    return detect_model_capabilities(model_id)
+
+
+@app.get("/api/v1/system/hardware")
+async def get_hardware() -> dict[str, Any]:
+    return get_hardware_info()
+
+
+@app.post("/api/v1/router/classify")
+async def router_classify(data: PromptClassifyRequest) -> dict[str, Any]:
+    return classify_task(data.prompt)
+
+
+@app.post("/api/v1/router/select")
+async def router_select(data: ModelSelectRequest) -> dict[str, Any]:
+    return select_model_for_task(data.task_category, data.available_models, data.default_model)
+
+
+@app.post("/api/v1/agent/decompose")
+async def agent_decompose(data: AgentGoalRequest) -> dict[str, Any]:
+    plan = decompose_goal(data.goal)
+    return plan.to_dict()
+
+
+async def _run_tool(
+    tool_id: str,
+    arguments: dict[str, Any],
+    consent: str | None = None,
+    consent_token: str | None = None,
+) -> Any:
+    """Run a built-in tool through the consent, scope and audit path.
+
+    Every filesystem route used to call ``ProjectWorkspace`` directly, which
+    bypassed the scope table, the consent decision and the audit trail.
+    """
+    try:
+        return await tool_executor.execute(tool_id, arguments, consent, consent_token)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Tool not found.") from exc
+    except PermissionRequired as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/v1/workspace/tree")
+async def workspace_tree(
+    root: str = Query(..., description="Root workspace folder"),
+    max_depth: int = Query(default=3, ge=1, le=10),
+) -> list[dict[str, Any]]:
+    result = await _run_tool(
+        "local:workspace.tree", {"root": root, "max_depth": max_depth}
+    )
+    return list(result)
+
+
+@app.get("/api/v1/workspace/file")
+async def workspace_file(
+    root: str = Query(..., description="Root workspace folder"),
+    file: str = Query(..., description="Relative file path"),
+) -> dict[str, str]:
+    result = await _run_tool("local:workspace.read", {"root": root, "path": file})
+    return dict(result)
+
+
+@app.post("/api/v1/workspace/diff")
+async def workspace_diff(data: WorkspaceDiffRequest) -> dict[str, str]:
+    result = await _run_tool(
+        "local:workspace.diff",
+        {"root": data.root, "path": data.path, "content": data.content},
+    )
+    return dict(result)
+
+
+@app.post("/api/v1/workspace/apply")
+async def workspace_apply(data: WorkspaceApplyRequest) -> dict[str, Any]:
+    return await _run_tool(
+        "local:workspace.write",
+        {"root": data.root, "path": data.path, "content": data.content},
+        data.consent,
+        data.consent_token,
+    )
+
+
 @app.get("/api/v1/actions")
 async def list_actions() -> list[dict[str, str]]:
     return [item.public() for item in action_registry.all()]
@@ -613,16 +831,7 @@ async def list_tools() -> list[dict[str, Any]]:
 
 @app.post("/api/v1/tools/{tool_id}/call")
 async def call_tool(tool_id: str, data: ToolCall) -> dict[str, Any]:
-    try:
-        return await tool_executor.execute(tool_id, data.arguments, data.consent)
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail="Tool not found.") from exc
-    except PermissionRequired as exc:
-        raise HTTPException(status_code=409, detail=str(exc)) from exc
-    except PermissionError as exc:
-        raise HTTPException(status_code=403, detail=str(exc)) from exc
-    except (OSError, RuntimeError, ValueError) as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    return await _run_tool(tool_id, data.arguments, data.consent, data.consent_token)
 
 
 @app.get("/api/v1/tools/audit")
@@ -637,10 +846,90 @@ async def list_filesystem_scopes() -> list[str]:
 
 @app.post("/api/v1/tools/filesystem-scopes", status_code=201)
 async def add_filesystem_scope(data: FilesystemScope) -> dict[str, str]:
-    path = Path(data.path).expanduser()
-    if not path.is_dir():
-        raise HTTPException(status_code=422, detail="Scope must be an existing directory.")
-    return {"path": tool_security_store.add_scope(str(path))}
+    result = await _run_tool(
+        "local:scope.add",
+        {"path": data.path},
+        data.consent,
+        data.consent_token,
+    )
+    return {"path": str(result["path"])}
+
+
+@app.delete("/api/v1/tools/filesystem-scopes")
+async def remove_filesystem_scope(path: str = Query(..., max_length=2000)) -> dict[str, Any]:
+    """Revoke one scope. Narrowing access needs no consent, but it is audited."""
+    if not tool_security_store.remove_scope(path):
+        raise HTTPException(status_code=404, detail="Scope not found.")
+    tool_security_store.audit("local:scope.remove", "allowed", {"path": path})
+    return {"status": "deleted", "path": path}
+
+
+@app.post("/api/v1/tools/filesystem-scopes/reset")
+async def reset_filesystem_scopes() -> dict[str, Any]:
+    """Revoke every scope. Narrowing access needs no consent, but it is audited."""
+    count = tool_security_store.reset_scopes()
+    tool_security_store.audit("local:scope.reset", "allowed", {"removed": count})
+    return {"status": "reset", "count": count}
+
+
+@app.post("/api/v1/tools/consent/requests", status_code=201)
+async def create_tool_consent_request(data: ConsentRequestCreate) -> dict[str, Any]:
+    """Record a pending approval request for a tool call. Executes nothing.
+
+    ``consent: "once"`` in a request body is a client assertion, not proof of a
+    human decision. Irreversible tools therefore require this server-side ticket:
+    request, approve, then spend it exactly once for exactly these arguments.
+    """
+    if tool_registry.get(data.tool_id) is None:
+        raise HTTPException(status_code=404, detail="Tool not found.")
+    return tool_security_store.create_consent_request(data.tool_id, data.arguments)
+
+
+@app.post("/api/v1/tools/consent/requests/{request_id}/approve")
+async def approve_tool_consent_request(request_id: str) -> dict[str, Any]:
+    try:
+        result = tool_security_store.approve_consent_request(request_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Consent request not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    tool_security_store.audit(
+        str(result["tool_id"]), "allowed", {"request_id": request_id}, "consent ticket issued"
+    )
+    return result
+
+
+@app.post("/api/v1/tools/consent/requests/{request_id}/deny")
+async def deny_tool_consent_request(request_id: str) -> dict[str, Any]:
+    try:
+        result = tool_security_store.deny_consent_request(request_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Consent request not found.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    tool_security_store.audit(
+        "local:consent.request", "denied", {"request_id": request_id}
+    )
+    return result
+
+
+@app.get("/api/v1/tools/permissions")
+async def list_tool_permissions() -> list[dict[str, Any]]:
+    return tool_security_store.list_permissions()
+
+
+@app.delete("/api/v1/tools/permissions/{tool_id:path}")
+async def delete_tool_permission(tool_id: str) -> dict[str, Any]:
+    deleted = tool_security_store.delete_permission(tool_id)
+    if not deleted:
+        raise HTTPException(status_code=404, detail="Tool permission not found.")
+    return {"status": "deleted", "tool_id": tool_id}
+
+
+@app.post("/api/v1/tools/permissions/reset")
+async def reset_tool_permissions() -> dict[str, Any]:
+    count = tool_security_store.reset_permissions()
+    return {"status": "reset", "count": count}
 
 
 @app.get("/api/v1/mcp/servers")

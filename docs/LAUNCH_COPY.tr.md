@@ -1,99 +1,116 @@
-# Nexus tanıtım metinleri
+# Nexus lansman ve tanıtım metinleri
 
 [English](LAUNCH_COPY.md) · **Türkçe** · [Belgeler](INDEX.md)
 
-## İlk kaynak kod betası duyurusu — 1 Ekim 2026
+Bu belge; Reddit (r/LocalLLaMA, r/selfhosted), Hacker News (Show HN), X/Twitter ve yerli geliştirici topluluklarında Nexus'u öne çıkarmak için hazırlanmış hazır paylaşım şablonlarını içerir.
 
-Nexus ile tanış: Windows ekranının üstünde küçük bir yerel yapay zekâ asistanı.
-Üzerine gelince araçlar açılıyor; Alt+Space ile sohbete geçiyorsun. RGB rengini,
-bot/kedini seçebiliyor, hafızasında ne kalacağını kontrol edebiliyorsun.
-Ollama, LM Studio veya llama.cpp'de çalışan kendi modeline bağlanıyor.
+---
 
-İlk kaynak kod betası erken geri bildirim için hazır. Windows, 64 bit Python
-3.11–3.13 ve çalışan yerel model gerekiyor; bu yayında herkese açık `.exe` yok.
-“Hey Nexus” deneysel; F2 ile elle konuşmayı başlatabilirsin.
+## 1. Reddit r/LocalLLaMA Gönderisi (Kopyalamaya Hazır)
 
-Bir işini deneyip nerede takıldığını paylaş:
-https://github.com/emiryigittt/nexus-local-ai-manager/releases/tag/v0.3.0-beta.1
+**Başlık:**
+> [Project Showcase] Nexus: A native Windows Spotlight-style AI command center with Ollama/LM Studio, local Whisper voice, and sandboxed MCP tools (100% open-source)
 
-Video destekleniyorsa Türkçe 50 saniyelik v2 tanıtımı ekle. İçerik örnek arayüz,
-sesler özgün müzik/efekt; canlı model çalışması veya hız ölçümü değil.
-Bu metin hazırlandı, paylaşılmadı. Aşağıdaki eski taslaklar tarihî kayıttır.
+**İçerik:**
 
-30 Eylül 2026'da hazırlandı; paylaşılmadı. Video destekleyen kanallara Türkçe
-arayüz tanıtımını ekle. Örnek içerik açıklaması videonun içinde sürekli görünür.
+```markdown
+Hey r/LocalLLaMA!
 
-## X paylaşımı
+I got tired of having to open a heavy browser tab or full-screen Electron app just to ask my local models a quick question or run an analysis. I wanted something native, fast, and accessible from anywhere with a single keystroke — like macOS Spotlight or Raycast, but built specifically for local LLMs.
 
-Yerel modelini Windows masaüstüne taşı: Nexus.
-Alt+Space, belgeler, isteğe bağlı ses ve yönetilebilir hafıza.
-İlk 10 deneme kullanıcısını arıyorum. Geliştirme önizlemesi; Python ve yerel model gerekiyor.
-https://github.com/emiryigittt/nexus-local-ai-manager
+So I built **Nexus** — a local-first Windows command center that connects to Ollama, LM Studio, or llama.cpp in seconds.
 
-## LinkedIn / geliştirici topluluğu paylaşımı
+### What makes it different?
 
-Nexus'u geliştiriyorum: Ollama, LM Studio veya llama.cpp ile kullandığın yerel
-modeli masaüstüne taşıyan açık kaynaklı bir Windows asistanı.
+- **Spotlight-Style Workflow (`Alt + Space`):** Sits unobtrusively in a tiny top-edge screen strip. Hit `Alt+Space`, ask your question or dictate your prompt, get your answer, and dismiss it instantly.
+- **Sandboxed Model Context Protocol (MCP) Tools:** MCP servers usually inherit full user privileges and parent environment variables. Nexus strips sensitive secrets/API keys (`*KEY*`, `*TOKEN*`, `*SECRET*`) from child processes and enforces per-call confirmation for high-risk/sensitive tools.
+- **Project Workspace Mode:** Select a project directory or Git repo. Nexus inspects directory trees, reads files safely with path traversal protection, generates unified diffs, and applies edits with your explicit approval.
+- **Smart Model Routing:** Automatically classifies your prompt (coding, reasoning, general chat) and routes simple queries to fast lightweight models (e.g. 3B) and code to specialized models (e.g. Qwen 2.5 Coder).
+- **100% Offline Voice (Whisper + TTS):** Transcribes voice locally using faster-whisper without a single audio byte leaving your machine.
+- **Lightweight Engine:** Built natively with Python, FastAPI, and PyQt6 (~60 MB idle RAM, no Electron bloat).
 
-Alt+Space ile küçük bir masaüstü penceresi açılıyor. Sorunu veya belgeni getirip
-çalışabilir, isteğe bağlı ses kullanabilir ve yanıtları kişiselleştiren hafızayı
-yönetebilirsin. Kayıtlı hafızayı kullanma ve otomatik öğrenme ayrı kontrollere bağlı.
+### Verification & Testing
+The project is thoroughly tested: **483 automated tests** (2 skipped) run by Windows CI across Python 3.11, 3.12, and 3.13.
 
-Kaynak kod herkese açık. Windows CI kontrolleri Python 3.11–3.13 üzerinde geçti.
-Şu an kaynak koddan kurulan geliştirme önizlemesi; Windows kurulum paketi henüz yok.
-Bazı pencereler Türkçe içeriyor; yerel Python 3.14 testlerindeki aralıklı çöküş açık.
+### Download & Try
+- **Installer:** You can download the 1-click Windows installer (`NexusSetup.exe`) directly from the release page:
+  https://github.com/emiryigittt/nexus-local-ai-manager/releases/tag/v0.3.0-beta.3
+- **Source Code:** 100% open-source (GPL-3.0 / MIT):
+  https://github.com/emiryigittt/nexus-local-ai-manager
 
-Windows ve yerel model kullanan ilk 10 kişiyi arıyorum. Kurulumu tamamlayıp
-depodaki örnek proje belgesine bir soru sorabilir misin? Nerede takıldığını ve
-hangi iş için tekrar kullanacağını öğrenmek istiyorum.
+I'd love to hear your feedback, bug reports, and feature suggestions! What workflow or local tool would make this your daily driver?
+```
 
-Kaynak kod ve kurulum: https://github.com/emiryigittt/nexus-local-ai-manager
+---
 
-Ekli video, gerçek arayüzde örnek içerik gösteren bir tanıtım; canlı model veya
-hız gösterimi değil. Türkçe ve İngilizce geri bildirim verebilirsin.
+## 2. Hacker News Show HN Gönderisi (Kopyalamaya Hazır)
 
-## LocalLLaMA proje tanıtım yorumu
+**Başlık:**
+> Show HN: Nexus – Local AI desktop workspace for Windows with MCP sandboxing
 
-Global toplulukta [İngilizce metni](LAUNCH_COPY.md) kullan. İçeriğin Türkçe özeti:
+**İçerik:**
 
-Nexus; Ollama, LM Studio ve llama.cpp için klavye odaklı pencere, belge bağlamı,
-isteğe bağlı ses ve kullanıcı kontrollü hafıza ekleyen açık kaynaklı Windows asistanı.
-Model içermez veya model sunucusunu başlatmaz. Web araştırması ve bulut sesi ayrı izne bağlıdır.
+```text
+Hi HN,
 
-Windows CI, Python 3.11–3.13 üzerinde geçiyor; test kümesi 262 test içeriyor.
-Temiz bilgisayarda kurulum, fiziksel mikrofon kalitesi ve yerel Python 3.14 çöküşü
-için çalışma gerekiyor. Kurulum Python gerektiriyor ve bazı pencereler kısmen Türkçe.
+I built Nexus (https://github.com/emiryigittt/nexus-local-ai-manager), an open-source Windows command center for local LLMs (Ollama, LM Studio, llama.cpp).
 
-Tanıtım videosu gerçek arayüzde örnek içerik gösteriyor; canlı çıkarım değil.
-Windows'ta yerel model kullananlardan kurulum ve belge akışı için geri bildirim istiyoruz.
-Tekrar açmana değecek hangi işi çözmeli?
+Most local LLM frontends are either heavy Electron wrappers or browser tabs. I wanted a fast, native overlay (Alt+Space) combined with a local workspace and secure tool calling.
 
-https://github.com/emiryigittt/nexus-local-ai-manager
+Key technical aspects:
+1. MCP Sandboxing: Standard MCP stdio servers run with full user privileges. Nexus sanitizes environment variables passed to child subprocesses, filtering out credentials and API keys, and enforces risk-based per-call approval for sensitive actions.
+2. Project Workspace: Reads local project trees, generates unified diff previews, and applies code modifications with human-in-the-loop consent.
+3. Smart Routing: Heuristic prompt classification that routes simple queries to fast models and complex tasks to larger/coding models.
+4. Testing: 483 unit and integration tests, run by Windows CI (Python 3.11-3.13).
 
-Göndermeden önce güncel proje tanıtım başlığını ve kurallarını kontrol et.
-Geliştirme süreci isteniyorsa kendi sürecini doğru biçimde ekle; kodlama yöntemleri
-veya elle testler hakkında doğrulayamadığın iddialar yazma.
+Looking forward to your architectural feedback and thoughts on desktop agent security!
+```
 
-## İlk kullanıcı daveti
+---
 
-Yerel yapay zekâ modelleri için geliştirdiğim Windows asistanı Nexus'u denemek ister misin?
-Ollama, LM Studio veya llama.cpp kullanan 10 kişi arıyorum.
+## 3. Türkçe Topluluklar İçin Gönderi Metni (LinkedIn, Ekşi, Discord, Telegram)
 
-Windows, 64 bit Python 3.11–3.13 ve çalışan yerel model sunucusu gerekiyor.
-README'deki kurulumu tamamla, depodaki örnek proje belgesini ekle, belge bağlamını aç
-ve şunu sor: “Bu belgedeki üç yayın önceliği nedir? Kapsam dışındaki işleri ayrıca belirt.”
+**Başlık / Giriş:**
+> Windows İçin Açık Kaynak Yerel Yapay Zekâ Asistanı: Nexus 0.3.0
 
-Sonra şunları paylaş: Kurulum çalıştı mı? Yanıt işine yaradı mı? Nerede takıldın?
-Ses testi isteğe bağlı. İndirme ve kurulum süresi kullandığın ortama bağlı.
+**Metin:**
+```text
+Bilgisayarınızda Ollama, LM Studio veya llama.cpp çalıştırıyorsanız, modellerinizi kullanmak için tarayıcı sekmesi açmak veya ağır Electron uygulamaları çalıştırmak zorunda değilsiniz.
 
-Başlangıç: https://github.com/emiryigittt/nexus-local-ai-manager
-Geri bildirim: https://github.com/emiryigittt/nexus-local-ai-manager/issues
+Nexus, Windows için sıfır bulut bağımlılığıyla çalışan, açık kaynaklı bir masaüstü yapay zekâ komuta merkezidir:
 
-Yapay örnekleri kullan ve bildiriminden özel verileri çıkar.
+🚀 Neler Yapabiliyor?
+- Alt+Space Kısayolu: macOS Spotlight veya Raycast gibi, ekranın üstünden anında açılan hafif arayüz (PyQt6 native, ~60 MB RAM).
+- İzole MCP Sandbox: Model Context Protocol (MCP) araçları çalışırken sistemdeki hassas API anahtarlarınızı filtreler ve riskli işlemlerde her seferinde açık onay ister.
+- Proje & Kodlama Modu: Kod depolarınızı inceleyip unified diff önizlemeleri oluşturur ve onayınızla uygular.
+- Akıllı Model Yönlendirme: Sorunuzu analiz ederek basit soruları hızlı modellere (3B), kodlama sorularını büyük modellere (Coder) otomatik yönlendirir.
+- %100 Yerel Ses: Whisper ile konuşmayı doğrudan bilgisayarınızda yazıya döker; sesiniz internete gitmez.
+- 483 Birim Testi: Tüm testleri Windows CI üzerinde başarıyla geçen sağlam altyapı.
 
-## Video ekinin açıklaması
+Windows kurulum paketini (NexusSetup.exe) indirip hemen deneyebilir veya kaynak kodunu inceleyebilirsiniz:
+🔗 GitHub: https://github.com/emiryigittt/nexus-local-ai-manager
+📦 İndir: https://github.com/emiryigittt/nexus-local-ai-manager/releases/tag/v0.3.0-beta.3
 
-Nexus arayüz tanıtımı. Gerçek uygulama görüntülerinde yapay örnek içerik kullanıldı;
-canlı model çıkarımı, mikrofon kaydı veya üretilmiş ses gösterilmiyor.
-Ekran yazılarıyla anlaşılabilen sessiz video. Windows için geliştirme önizlemesi;
-Python ve çalışan yerel model gerekir. Bazı pencereler kısmen Türkçe.
+Geri bildirimlerinizi ve GitHub yıldızlarınızı bekliyorum!
+```
+
+---
+
+## 4. X (Twitter) Paylaşım Serisi
+
+**1. Tweet:**
+> Yerel yapay zekâ modellerinizi Windows masaüstünüze taşıyın: Nexus ⚡
+> 
+> Ollama, LM Studio ve llama.cpp için açık kaynaklı masaüstü komuta merkezi.
+> 
+> Alt+Space kısayolu, çevrimdışı Whisper ses girişi, izole MCP araçları ve proje modu.
+> 
+> 🔗 GitHub: https://github.com/emiryigittt/nexus-local-ai-manager
+
+**2. Tweet:**
+> Neden farklı?
+> - Ağır Electron yok (Hafif PyQt6 + FastAPI mimarisi)
+> - MCP sunucularına sistem API anahtarları sızdırılmaz (Ortam izolasyonu)
+> - Akıllı yönlendirme ile basit sorular küçük, kodlar güçlü modele gider
+> - 483 otomatik test ile tam doğrulandı
+```

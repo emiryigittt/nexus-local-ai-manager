@@ -6,11 +6,24 @@
 
 ### Seçtiğin yerel model. Tek kısayol uzağında.
 
-Ollama, LM Studio ve llama.cpp ile sohbet, belgeler, ses ve kontrolü sende olan kişisel hafıza için yerel öncelikli Windows asistanı.
+Ollama, LM Studio ve llama.cpp ile sohbet, yerel ses, izole MCP araçları ve kontrolü sende olan kişisel bir yapay zekâ çalışma alanı.
 
 [English](README.md) · **Türkçe**
 
-[![Windows CI](https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml"><img src="https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml/badge.svg" alt="Windows CI"></a>
+  <img src="https://img.shields.io/badge/testler-483%20ge%C3%A7ti-brightgreen.svg" alt="483 Test">
+  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg" alt="Python sürümleri">
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078d4.svg" alt="Windows">
+  <img src="https://img.shields.io/badge/MCP-Korumal%C4%B1%20Sandbox-success.svg" alt="MCP Sandboxed">
+  <a href="CONTRIBUTING.tr.md"><img src="https://img.shields.io/badge/Katk%C4%B1lar-A%C3%A7%C4%B1k-brightgreen.svg" alt="Katkılar Açık"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/emiryigittt/nexus-local-ai-manager/releases/download/v0.3.0-beta.3/NexusSetup.exe">
+    <img src="https://img.shields.io/badge/%C4%B0ndir-NexusSetup.exe%20(v0.3.0)-success?style=for-the-badge&logo=windows&logoColor=white" alt="NexusSetup.exe İndir" height="38">
+  </a>
+</p>
 
 [▶ Nexus tanıtımı · Türkçe / English · 50s](#nexusu-50-saniyede-tanı)
 
@@ -21,6 +34,17 @@ Ollama, LM Studio ve llama.cpp ile sohbet, belgeler, ses ve kontrolü sende olan
 </p>
 
 *Gerçek Nexus arayüzü, yapay örnek içerik ve etkinlikle; kaydedilmiş bir model yanıtı değildir.*
+
+### Neden Nexus?
+
+| Özellik | Nexus | Tarayıcı Web Arayüzleri | Ağır Electron Uygulamaları |
+| :--- | :---: | :---: | :---: |
+| **Spotlight Masaüstü Akışı (`Alt + Space`)** | **Var** (Anında açılan hafif arayüz) | Yok (Tarayıcı sekmesi açar) | Yok (Ağır tam ekran pencere) |
+| **İzole MCP Araç Güvenliği (Sandbox)** | **Var** (Sistem anahtarları izole, onaylı) | Yok | Yok |
+| **Bulutsuz Yerel Ses (Whisper + TTS)** | **Var** (Ses asla bilgisayardan çıkmaz) | Üçüncü taraf / Bulut | Kısmi |
+| **Proje Çalışma Alanı & Diff Önizleme** | **Var** (Dizin analizi, unified diff) | Yok | Yok |
+| **Akıllı Model Yönlendirme** | **Var** (Göreve göre küçük/büyük model) | Yok | Yok |
+| **Sistem Kaynak Tüketimi** | **Hafif** (Doğal PyQt6 / Python) | Tarayıcı yükü | 300+ MB Electron paketi |
 
 Nexus ekranın üst kenarında küçük bir şerit olarak durur. Üzerine gelince araçları
 görürsün; mini paneli sabitleyebilir veya tıklayıp sohbeti açabilirsin. `Alt + Space`
@@ -187,9 +211,10 @@ yerel ağa veya herkese açık tünele açma. [Gizlilik sınırları](docs/PRIVA
 
 ## Durum ve sınırlamalar
 
-- 1 Ekim 2026'da yerelde 377 test, Ruff ve 13 paket kontrolü geçti. Kaynak kod
-  betası ancak Python 3.11–3.13 Windows CI kontrolleri geçince yayımlanır.
-  Python 3.14'teki önceki aralıklı çöküş açık. [Doğrulama ayrıntıları](docs/PREPUBLICATION_CHECK.md).
+- 8 Kasım 2026'da yerelde 483 test (2 atlandı) ve Ruff geçti; 13 paket kontrolü
+  1 Ekim 2026'da geçmişti. Kaynak kod betası ancak Python 3.11–3.13 Windows CI
+  kontrolleri geçince yayımlanır. Python 3.14'teki önceki aralıklı çöküş açık.
+  [Doğrulama ayrıntıları](docs/PREPUBLICATION_CHECK.md).
 - Yerel seste iki parçanın oynatımı doğrulandı; doğallık için dinleme testleri bekliyor.
 - Hafıza kayıt/onay testleri geçti; gerçek modelle oturumlar arası hatırlama kontrolü açık.
 - “Hey Nexus” ayrı izinli, deneysel bir özellik; tetiklemeleri kaçırabilir. `F2` alternatifini kullan.

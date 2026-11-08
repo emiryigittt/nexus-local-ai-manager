@@ -61,3 +61,27 @@ Acceptance:
 - Test both languages and update screenshots using synthetic data.
 - Translate controls and confirmations, never conversation titles or message content.
 - Do not claim the entire application is translated after this scoped change.
+
+## 5. Add custom prompt template presets
+
+Suggested labels: feature, good first issue.
+
+Scope: `backend/templates.py`. Add new role/domain presets (such as DevOps/Docker, data analysis or API design).
+
+Acceptance:
+
+- Provide both Turkish and English titles, system prompts and starter questions.
+- Maintain synthetic examples with no live external services required.
+- Add unit test coverage in `tests/test_ux_and_templates.py`.
+
+## 6. Model latency display in setup dialog
+
+Suggested labels: enhancement, good first issue.
+
+Scope: display measured roundtrip latency (`latency_ms`) returned by `/health/provider` and `probe_provider` in the settings dialog.
+
+Acceptance:
+
+- Display latency in milliseconds (e.g. `45 ms`) next to the model probe status.
+- Provide bilingual labels in `frontend/i18n.py`.
+- Gracefully handle offline or unreachable providers without UI exceptions.

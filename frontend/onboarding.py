@@ -40,6 +40,10 @@ TEXT = {
     "passed": ("Bağlantı başarılı. İlk sohbetine hazırsın.", "Connection successful. You are ready for your first chat."),
     "failed": ("Yanıt alınamadı. Modeli yüklediğinden ve sunucunun açık olduğundan emin ol. İlk yükleme uzun sürdüyse yeniden dene.", "No reply received. Check that your model is loaded and the server is running. Retry if the first load took too long."),
     "unsaved": ("Ayarlar kaydedilemedi. Disk alanını ve klasör erişimini kontrol et.", "Could not save settings. Check disk space and folder access."),
+    "caps_vision": ("👁️ Görsel desteği var", "👁️ Vision supported"),
+    "caps_tools": ("🛠️ Araç desteği var", "🛠️ Tools supported"),
+    "caps_fast": ("⚡ Hafif ve hızlı", "⚡ Fast & lightweight"),
+    "caps_standard": ("📝 Standart metin", "📝 Standard text"),
 }
 
 
@@ -78,6 +82,10 @@ class OnboardingDialog(QDialog):
         self.model.setAccessibleName("Model")
         local.addWidget(self.provider)
         local.addWidget(self.model)
+        self.capability_badge = QLabel()
+        self.capability_badge.setObjectName("settingsNote")
+        self.capability_badge.setWordWrap(True)
+        local.addWidget(self.capability_badge)
         self.scan = self.button("scan", self.discover)
         local.addWidget(self.scan)
         local.addWidget(self.label("help"))
@@ -146,14 +154,36 @@ class OnboardingDialog(QDialog):
         self.setWindowTitle(self.t("title"))
         for setter, key in self.bindings:
             setter(self.t(key))
+        self.update_capability_badge()
         self.sync()
 
     def selection(self):
         return self.provider.currentData(), self.model.currentText()
 
+    def update_capability_badge(self):
+        if not hasattr(self, "capability_badge") or not hasattr(self, "model"):
+            return
+        model_name = self.model.currentText().strip()
+        if not model_name:
+            self.capability_badge.clear()
+            return
+        from backend.providers import detect_model_capabilities
+        caps = detect_model_capabilities(model_name)
+        badges = []
+        if caps.get("vision"):
+            badges.append(self.t("caps_vision"))
+        if caps.get("tools"):
+            badges.append(self.t("caps_tools"))
+        if caps.get("fast"):
+            badges.append(self.t("caps_fast"))
+        if not badges:
+            badges.append(self.t("caps_standard"))
+        self.capability_badge.setText(" · ".join(badges))
+
     def invalidate(self):
         self.tested = None
         self.status.clear()
+        self.update_capability_badge()
         self.sync()
 
     def fill_models(self):

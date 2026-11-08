@@ -27,6 +27,70 @@ class MCPServerConfig:
     command: str
     args: list[str] = field(default_factory=list)
     enabled: bool = True
+    env: dict[str, str] = field(default_factory=dict)
+    cwd: str | None = None
+
+
+SAFE_ENV_PASSTHROUGH = {
+    "PATH",
+    "PATHEXT",
+    "SYSTEMROOT",
+    "SYSTEMDRIVE",
+    "WINDIR",
+    "COMSPEC",
+    "TEMP",
+    "TMP",
+    "USERPROFILE",
+    "HOMEDRIVE",
+    "HOMEPATH",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "PROGRAMDATA",
+    "PROGRAMFILES",
+    "PROGRAMFILES(X86)",
+    "COMMONPROGRAMFILES",
+    "COMMONPROGRAMFILES(X86)",
+    "NODE_PATH",
+    "PYTHONPATH",
+    "PYTHONHOME",
+    "HOME",
+    "USER",
+    "SHELL",
+    "TMPDIR",
+    "LANG",
+    "LC_ALL",
+    "TERM",
+}
+
+BLOCKED_ENV_SUBSTRINGS = (
+    "KEY",
+    "TOKEN",
+    "SECRET",
+    "PASSWORD",
+    "PASSWD",
+    "AUTH",
+    "CREDENTIAL",
+    "PRIVATE",
+)
+
+
+def sanitize_mcp_environment(config: MCPServerConfig) -> dict[str, str]:
+    """Build a restricted environment for the MCP child process.
+
+    Filters out sensitive parent environment variables (such as API keys and secrets)
+    unless explicitly configured in config.env.
+    """
+    cleaned: dict[str, str] = {}
+    for key, value in os.environ.items():
+        key_upper = key.upper()
+        if any(substr in key_upper for substr in BLOCKED_ENV_SUBSTRINGS):
+            continue
+        if key_upper in SAFE_ENV_PASSTHROUGH:
+            cleaned[key] = value
+
+    cleaned.update(config.env)
+    cleaned["NEXUS_MCP_SERVER_ID"] = config.id
+    return cleaned
 
 
 class MCPConfigStore:
@@ -72,8 +136,10 @@ class MCPClient:
     async def start(self) -> list[dict[str, Any]]:
         if self.process and self.process.returncode is None:
             return await self.list_tools()
-        environment = os.environ.copy()
-        environment["NEXUS_MCP_SERVER_ID"] = self.config.id
+        environment = sanitize_mcp_environment(self.config)
+        cwd = Path(self.config.cwd).resolve() if self.config.cwd else None
+        if cwd and not cwd.is_dir():
+            raise FileNotFoundError(f"MCP server working directory does not exist: {cwd}")
         self.process = await asyncio.create_subprocess_exec(
             self.config.command,
             *self.config.args,
@@ -81,6 +147,7 @@ class MCPClient:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
             env=environment,
+            cwd=str(cwd) if cwd else None,
         )
         self.stderr_tail.clear()
         self._stderr_task = asyncio.create_task(self._drain_stderr(self.process))

@@ -157,6 +157,12 @@ class SetupDialog(QDialog):
         )
         privacy_form = QFormLayout()
         privacy_form.addRow(tr("Pano erişimi"), self.clipboard_policy)
+        reset_tools_button = QPushButton(tr("Kayıtlı araç izinlerini sıfırla"))
+        reset_tools_button.clicked.connect(self.reset_tool_permissions)
+        self.tool_status = QLabel("")
+        self.tool_status.setObjectName("settingsNote")
+        privacy_form.addRow(tr("Araç izinleri"), reset_tools_button)
+        privacy_form.addRow("", self.tool_status)
         access_card.addLayout(privacy_form)
         privacy.addStretch()
 
@@ -231,6 +237,19 @@ class SetupDialog(QDialog):
         )
         if profile and profile.selected_model:
             self.model.setCurrentText(profile.selected_model)
+
+    def reset_tool_permissions(self) -> None:
+        tr = self.tr
+        try:
+            request_json("POST", "/api/v1/tools/permissions/reset")
+            self.tool_status.setText(tr("Tüm araç izinleri sıfırlandı."))
+        except Exception:
+            try:
+                from backend.tool_security import tool_security_store
+                tool_security_store.reset_permissions()
+                self.tool_status.setText(tr("Tüm araç izinleri sıfırlandı."))
+            except Exception:
+                self.tool_status.setText(tr("İzinler sıfırlanamadı."))
 
     def save(self) -> None:
         provider_id = str(self.provider.currentData())

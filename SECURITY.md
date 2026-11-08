@@ -16,14 +16,27 @@ Allow time for a fix and coordinated disclosure before publishing details.
 
 ## Scope and safe defaults
 
-Nexus binds its API to `127.0.0.1` by default and does not require an API key
-for that local gateway. Do not expose the gateway port to an untrusted network.
-Provider keys belong in `.env`, which is ignored by Git.
+Nexus binds its API to `127.0.0.1` by default. A loopback bind needs no key; a
+non-loopback bind is refused at startup unless `NEXUS_API_TOKEN` is set, and every
+request must then carry it as `Authorization: Bearer <token>` or `X-Nexus-Token`.
+Do not expose the gateway port to an untrusted network. Provider keys belong in
+`.env`, which is ignored by Git.
 
-Loopback binding and CORS are not authentication or process isolation. Other local
-programs can reach the unauthenticated gateway. Gateway authentication is an open
-hardening task, not a shipped feature. SQLite data is not encrypted by Nexus.
-Third-party MCP processes are not OS-sandboxed by tool permission prompts.
+Loopback binding, the Host-header check and CORS are not authentication or process
+isolation: the Host header is client-controlled and the token is a shared secret for
+a machine, not a user login. Other local programs running as the same OS account can
+reach the gateway, and without a token they can call it too. SQLite data is not
+encrypted by Nexus. Third-party MCP processes are not OS-sandboxed by tool permission
+prompts.
+
+Filesystem tools (`local:file.read` and `local:workspace.*`) only touch folders in the
+approved scope list. Irreversible tools (`local:workspace.write`, `local:scope.add`)
+need a server-issued consent ticket: open a request, approve it, then spend the token
+once for exactly the approved arguments; it expires after 120 seconds. The `consent`
+field of a request body is only a request, never proof that a person agreed. The
+ticket flow makes a confused-deputy call harder, but a process running as the same
+user can complete both steps itself. Binding approval to a real user identity, or to a
+channel only the desktop UI holds, is not part of this release.
 
 The `/web` command and optional Edge TTS feature contact third-party services.
 See the privacy section in the README before using them with sensitive data.

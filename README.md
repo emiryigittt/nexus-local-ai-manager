@@ -176,7 +176,7 @@ expose it to a LAN, proxy, or public tunnel. [Privacy and security boundaries](d
 
 | Area | What is verified / what remains |
 | --- | --- |
-| Automated checks | 377 tests, Ruff and 13 packaged smoke checks passed locally on 1 October 2026. The source beta publishes only after fresh Windows CI on Python 3.11–3.13 passes. [Verification details](docs/PREPUBLICATION_CHECK.md) |
+| Automated checks | 483 tests (2 skipped) and Ruff passed locally on 8 November 2026; 13 packaged smoke checks passed on 1 October 2026. The source beta publishes only after fresh Windows CI on Python 3.11–3.13 passes. [Verification details](docs/PREPUBLICATION_CHECK.md) |
 | Local speech | Two segments completed real Qt playback; naturalness needs listening tests |
 | Memory | Candidate persistence/approval tested; current live-model recall check awaits a running server |
 | Hey Nexus | Opt-in experiment; missed triggers and CPU use remain. Use `F2` as fallback |

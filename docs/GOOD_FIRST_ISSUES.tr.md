@@ -57,3 +57,27 @@ Kabul ölçütleri:
 - Her iki dili test et; görüntüleri yapay verilerle güncelle.
 - Kontrolleri ve onayları çevir; sohbet başlıklarını veya mesaj içeriğini çevirme.
 - Bu sınırlı iş sonunda tüm uygulama çevrilmiş gibi anlatma.
+
+## 5. Yeni hazır istem şablonları ekle
+
+Önerilen etiketler: feature, good first issue.
+
+Kapsam: `backend/templates.py`. Yeni rol ve alan şablonları (DevOps/Docker, veri analizi veya API tasarımı gibi) ekle.
+
+Kabul ölçütleri:
+
+- Hem Türkçe hem İngilizce başlık, sistem istemi ve başlangıç soruları sağla.
+- Harici canlı servis gerektirmeyen yapay örnekler kullan.
+- `tests/test_ux_and_templates.py` içerisine birim testleri ekle.
+
+## 6. Kurulum ekranında model gecikme göstergesi
+
+Önerilen etiketler: enhancement, good first issue.
+
+Kapsam: `/health/provider` ve `probe_provider` tarafından döndürülen ölçülmüş gidiş-dönüş gecikme süresini (`latency_ms`) ayarlar iletişim kutusunda göster.
+
+Kabul ölçütleri:
+
+- Model tarama durumunun yanında gecikmeyi milisaniye cinsinden (örn. `45 ms`) göster.
+- `frontend/i18n.py` içinde iki dilli etiketler sağla.
+- Çevrimdışı veya ulaşılamayan sağlayıcıları arayüz hatası vermeden zarifçe yönet.

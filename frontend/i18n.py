@@ -430,6 +430,10 @@ ENGLISH = {
         "<p>Your personal AI companion for Windows.</p><p>The combined Windows distribution is licensed under GNU GPL version 3. Nexus-authored source retains its MIT license; dependencies retain their copyright and license notices.</p><p>You may study, modify and redistribute the application under the applicable licenses. The application is provided without warranty.</p>",
     "Kaynak arşivleri ve sürüm dosyaları": "Source archives and release files",
     "Lisansları ve ekli kaynak kodu aç": "Open licenses and included source",
+    "Araç izinleri": "Tool permissions",
+    "Kayıtlı araç izinlerini sıfırla": "Reset stored tool permissions",
+    "Tüm araç izinleri sıfırlandı.": "All tool permissions have been reset.",
+    "İzinler sıfırlanamadı.": "Could not reset permissions.",
 }
 
 

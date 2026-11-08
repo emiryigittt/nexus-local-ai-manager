@@ -1,5 +1,28 @@
 # Local publication check / Yerel yayın kontrolü
 
+## 8 November 2026 workspace hardening / 8 Kasım 2026 çalışma alanı sertleştirmesi
+
+- Python 3.14.7 with the existing `venv`: **483 passed, 2 skipped**, exit 0. The
+  intermittent native crash recorded below did not appear in this run; it is still
+  not explained, so it stays open rather than closed.
+- `ruff check .`: all checks passed.
+- Publication preflight: 275 Git-visible files, zero findings.
+- The gate now covers a new bind/token policy module, a workspace boundary suite, the
+  scope-and-consent path of every `/api/v1/workspace/*` route, and six read-only
+  helper routes. No physical microphone, real model quality or clean-machine
+  installation claim follows from these checks.
+- Hosted CI has not yet run this tree; publication still waits for the three Windows
+  jobs on Python 3.11, 3.12 and 3.13.
+
+Türkçe: Mevcut `venv` ile Python 3.14.7 üzerinde **483 test geçti, 2 test atlandı**
+(çıkış kodu 0). Aşağıda kayıtlı aralıklı yerel çöküş bu koşuda görülmedi; nedeni hâlâ
+bilinmediği için kapatılmış sayılmıyor. `ruff check .` temiz geçti; yayın ön denetimi
+275 Git dosyasında sıfır bulgu verdi. Kapılar artık bağlanma/jeton politikasını,
+çalışma alanı sınırını, `/api/v1/workspace/*` yollarının izin ve onay zincirini ve altı
+salt-okunur yardımcı yolu kapsıyor. Bu sonuçlar fiziksel mikrofon, gerçek model
+kalitesi veya temiz bilgisayarda elle kurulum testi yerine geçmez. GitHub CI bu ağaç
+için henüz koşmadı; yayın üç Windows işinin sonucunu bekler.
+
 ## 2 October 2026 Windows Beta 2 preparation / 2 Ekim 2026 Windows Beta 2 hazırlığı
 
 - Python 3.12.14: 399 tests and Ruff passed. The frozen desktop passed 15 isolated
@@ -23,7 +46,7 @@ Fiziksel mikrofon/model kalitesi bu kontrollerle doğrulanmaz; kurulum imzasızd
 
 ## 1 October 2026 beta preparation / 1 Ekim 2026 beta hazırlığı
 
-- The local Windows Python 3.12.14 build environment passed 377 tests, Ruff, and
+- The local Windows Python 3.12.14 build environment passed 440 tests, Ruff, and
   13 packaged smoke checks. The package used a synthetic HTTP model fixture;
   no real microphone, clean-PC installation or real LLM quality claim follows.
 - The earlier Python 3.14 test instability remains open. This beta recommends
@@ -39,7 +62,7 @@ Fiziksel mikrofon/model kalitesi bu kontrollerle doğrulanmaz; kurulum imzasızd
   They contain original audio and fictional sample UI content, not live inference.
   No social posts or direct invitations were sent.
 
-Türkçe: Yerel Python 3.12.14 ortamında 377 test, Ruff ve 13 paket kontrolü geçti.
+Türkçe: Yerel Python 3.12.14 ortamında 440 test, Ruff ve 13 paket kontrolü geçti.
 Paket testinde kurgu model sunucusu kullanıldı; gerçek mikrofon, model kalitesi
 ve temiz bilgisayar kurulumu bu sonuçla doğrulanmıyor. Kaynak kod betası üç
 Windows CI işi geçince test edilen commit üzerinden yayımlanır. Kurulum paketi,

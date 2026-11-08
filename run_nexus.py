@@ -32,6 +32,11 @@ def dispatch(argv):
         return main()
     task = argv[0]
     if task == "--backend":
+        problem = settings.binding_error
+        if problem:
+            # Fail closed: the local API has no authentication of its own.
+            print(problem, file=sys.stderr)
+            return 2
         import uvicorn
 
         uvicorn.run("backend.main:app", host=settings.backend_host, port=settings.backend_port, access_log=False)
@@ -139,6 +144,10 @@ def main() -> int:
     # not enough to stop what the gateway started. A kill-on-close job holds the
     # whole tree: closing it at the end of this function makes the OS reap any
     # member a terminate() or a hard kill left behind.
+    problem = settings.binding_error
+    if problem:
+        print(f"Nexus could not start: {problem}", file=sys.stderr)
+        return 2
     job = ProcessJob()
     if not job.open() and os.name == "nt":
         print(f"Nexus could not contain its child processes: {job.reason}", file=sys.stderr)

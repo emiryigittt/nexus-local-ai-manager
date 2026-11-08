@@ -5,8 +5,36 @@ All notable changes to Nexus are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+
+- Prompt template catalog (`GET /api/v1/templates`): five bilingual starters for code
+  review, research, architecture, documentation and fast Q&A. Titles, system prompts
+  and starter text are served in Turkish and English side by side; the client picks.
+- Task-based model routing: `POST /api/v1/router/classify` labels a prompt as coding,
+  reasoning, creative or general, and `POST /api/v1/router/select` ranks the caller's
+  candidate models for that category using the existing capability detector.
+- Agent goal decomposition (`POST /api/v1/agent/decompose`) returns an ordered
+  research → plan → code → verify plan for a goal, plus `GET /api/v1/system/hardware`
+  for CPU count, this process's resident memory and NVIDIA VRAM when `nvidia-smi`
+  is available.
+- **Settings → Privacy → Tool permissions → Reset stored tool permissions** clears
+  every stored allow row through `POST /api/v1/tools/permissions/reset`, so a consent
+  granted once can be taken back without editing the database.
+
 ### Changed
 
+- The bind and token decision moved out of the ASGI middleware into
+  `backend/auth_policy.py` as pure functions. `NEXUS_BACKEND_HOST` outside loopback
+  with an empty `NEXUS_API_TOKEN` now refuses to start instead of serving an
+  unauthenticated API, and the middleware requires the token whenever one is
+  configured or the bind is non-loopback.
+- `/api/v1/workspace/*` delegates to the `local:workspace.*` tools through the same
+  executor the tool endpoint uses, so the filesystem scope table, the consent
+  decision and the audit row now apply. Previously each route built a
+  `ProjectWorkspace` from the caller-supplied `root` field, which read and wrote
+  anywhere on the machine.
+- A denied consent is a decision about one call and is no longer persisted, so
+  `consent: "deny"` cannot lock a tool out permanently.
 - The corresponding-source mirror now retries a dropped download up to three times
   and refetches an archive whose checksum does not match, so one unreachable
   upstream host no longer stops the verified Windows installer build.
@@ -14,6 +42,14 @@ All notable changes to Nexus are documented here. The project follows
   pinned to its commit. A tag link there returns a tarball that the host regenerates,
   and the repository rename changed its bytes, so the recorded SHA-256 no longer
   matched a fresh download.
+
+### Verification
+
+- `tests/test_auth_policy.py`, `tests/test_workspace_boundary.py`,
+  `tests/test_workspace_authorization.py`, `tests/test_tool_security_hardening.py`,
+  `tests/test_ai_workspace.py` and `tests/test_ux_and_templates.py` pin the policy,
+  the workspace boundary, the scope/consent path and the new read-only routes:
+  483 tests pass and 2 are skipped on Windows.
 
 ## [0.3.0-beta.3] - 2026-11-04
 

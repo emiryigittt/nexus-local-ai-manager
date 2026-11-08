@@ -62,14 +62,14 @@ karşılıklı dil bağlantılarını doğrular, çeviri doğruluğunu değil.
 
 ## Gate status / Kapı durumu
 
-Measured on 4 November 2026 in this working tree / bu çalışma ağacında ölçüldü:
+Measured on 8 November 2026 in this working tree / bu çalışma ağacında ölçüldü:
 
 | Check / Kontrol | Result / Sonuç |
 | --- | --- |
 | Publication gate findings (`scripts/check_public_repo.py`) / Yayın kapısı bulguları | 0 findings / 0 bulgu |
-| Collected tests / Toplanan testler | 415 tests in 43 files / 43 dosyada 415 test |
-| Localhost routes in `backend/main.py` / Yerel ağ rotaları | 35 (17 GET, 11 POST, 4 DELETE, 2 PUT, 1 PATCH) |
-| Registered built-in tools / Kayıtlı yerleşik araçlar | 1 static (`local:file.read`); MCP tools register dynamically / MCP araçları dinamik kaydolur |
+| Collected tests / Toplanan testler | 485 tests in 50 files / 50 dosyada 485 test |
+| Localhost routes in `backend/main.py` / Yerel ağ rotaları | 55 (24 GET, 22 POST, 6 DELETE, 2 PUT, 1 PATCH) |
+| Registered built-in tools / Kayıtlı yerleşik araçlar | 6 (`local:file.read`, `local:workspace.tree/read/diff/write`, `local:scope.add`); MCP tools register dynamically / MCP araçları dinamik kaydolur |
 | Built-in safe actions / Yerleşik güvenli eylemler | 5 |
 | Maintained bilingual pairs in `docs/languages.json` / İki dilli belge çifti | 17 |
 | Links resolved from this page / Bu sayfadan çözümlenen bağlantı | 49 links, 46 unique targets / 49 bağlantı, 46 benzersiz hedef |

@@ -12,6 +12,8 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
+from backend.auth_policy import token_required, validate_binding
+
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 
@@ -43,6 +45,7 @@ class Settings:
     temperature: float
     backend_host: str
     backend_port: int
+    api_token: str = ""
 
     @property
     def chat_url(self) -> str:
@@ -60,6 +63,16 @@ class Settings:
     def provider_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
 
+    @property
+    def require_token(self) -> bool:
+        """True when this bind address must be gated by ``NEXUS_API_TOKEN``."""
+        return token_required(self.backend_host)
+
+    @property
+    def binding_error(self) -> str | None:
+        """Reason to refuse startup, or ``None`` when the binding is safe."""
+        return validate_binding(self.backend_host, self.api_token)
+
     @classmethod
     def from_env(cls) -> Settings:
         return cls(
@@ -73,6 +86,7 @@ class Settings:
             temperature=_as_float("NEXUS_TEMPERATURE", 0.2, 0.0, 2.0),
             backend_host=os.getenv("NEXUS_BACKEND_HOST", "127.0.0.1"),
             backend_port=_as_int("NEXUS_BACKEND_PORT", 8000, 1, 65535),
+            api_token=os.getenv("NEXUS_API_TOKEN", ""),
         )
 
 
