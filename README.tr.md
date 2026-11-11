@@ -6,26 +6,15 @@
 
 ### Seçtiğin yerel model. Tek kısayol uzağında.
 
-Ollama, LM Studio ve llama.cpp ile sohbet, yerel ses, izole MCP araçları ve kontrolü sende olan kişisel bir yapay zekâ çalışma alanı.
+**Kendi çalıştırdığın yapay zekâ modelleri için masaüstü bir yuva.**
 
-[English](README.md) · **Türkçe**
+Nexus, **Ollama, LM Studio ve llama.cpp**'ı tek bir Windows asistanında birleştirir — sohbet, belge arama, ses ve inceleyip kontrol edebileceğin hafıza ile.
 
-<p align="center">
-  <a href="https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml"><img src="https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml/badge.svg" alt="Windows CI"></a>
-  <img src="https://img.shields.io/badge/testler-483%20ge%C3%A7ti-brightgreen.svg" alt="483 Test">
-  <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg" alt="Python sürümleri">
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078d4.svg" alt="Windows">
-  <img src="https://img.shields.io/badge/MCP-Korumal%C4%B1%20Sandbox-success.svg" alt="MCP Sandboxed">
-  <a href="CONTRIBUTING.tr.md"><img src="https://img.shields.io/badge/Katk%C4%B1lar-A%C3%A7%C4%B1k-brightgreen.svg" alt="Katkılar Açık"></a>
-</p>
+**Türkçe** · [English](README.md)
 
-<p align="center">
-  <a href="https://github.com/emiryigittt/nexus-local-ai-manager/releases/download/v0.3.0-beta.3/NexusSetup.exe">
-    <img src="https://img.shields.io/badge/%C4%B0ndir-NexusSetup.exe%20(v0.3.0)-success?style=for-the-badge&logo=windows&logoColor=white" alt="NexusSetup.exe İndir" height="38">
-  </a>
-</p>
+[![Windows CI](https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml/badge.svg)](https://github.com/emiryigittt/nexus-local-ai-manager/actions/workflows/ci.yml)
 
-[▶ Nexus tanıtımı · Türkçe / English · 50s](#nexusu-50-saniyede-tanı)
+[**⬇ Windows için indir**](https://github.com/emiryigittt/nexus-local-ai-manager/releases/tag/v0.3.0-beta.3) · [▶ 50 saniyelik tanıtımı izle](#nexusu-50-saniyede-tanı)
 
 </div>
 
@@ -37,49 +26,20 @@ Ollama, LM Studio ve llama.cpp ile sohbet, yerel ses, izole MCP araçları ve ko
 
 ### Neden Nexus?
 
-| Özellik | Nexus | Tarayıcı Web Arayüzleri | Ağır Electron Uygulamaları |
-| :--- | :---: | :---: | :---: |
-| **Spotlight Masaüstü Akışı (`Alt + Space`)** | **Var** (Anında açılan hafif arayüz) | Yok (Tarayıcı sekmesi açar) | Yok (Ağır tam ekran pencere) |
-| **İzole MCP Araç Güvenliği (Sandbox)** | **Var** (Sistem anahtarları izole, onaylı) | Yok | Yok |
-| **Bulutsuz Yerel Ses (Whisper + TTS)** | **Var** (Ses asla bilgisayardan çıkmaz) | Üçüncü taraf / Bulut | Kısmi |
-| **Proje Çalışma Alanı & Diff Önizleme** | **Var** (Dizin analizi, unified diff) | Yok | Yok |
-| **Akıllı Model Yönlendirme** | **Var** (Göreve göre küçük/büyük model) | Yok | Yok |
-| **Sistem Kaynak Tüketimi** | **Hafif** (Doğal PyQt6 / Python) | Tarayıcı yükü | 300+ MB Electron paketi |
+- **Modellerini kullan:** mevcut bir Ollama, LM Studio veya llama.cpp sunucusuna bağlan.
+- **Belgelerine sor:** PDF, DOCX, Markdown, metin ve kod dosyalarıyla çalış.
+- **Hafızanın kontrolü sende:** Nexus'un hatırladıklarını incele, düzenle, onayla.
+- **Kendi tarzında çalış:** ses, klavye kısayolları, hazır komutlar ve sohbet geçmişini kullan.
 
-Nexus ekranın üst kenarında küçük bir şerit olarak durur. Üzerine gelince araçları
-görürsün; mini paneli sabitleyebilir veya tıklayıp sohbeti açabilirsin. `Alt + Space`
-sohbeti açar ya da üst şeride döndürür. PDF, DOCX veya metin dosyasını pencereye
-sürükleyip yerel kitaplığına ekleyebilirsin. **Ayarlar → Görünüm** bölümünden RGB
-rengini, isteğe bağlı kenar ışığını, mini bot veya kediyi ve ses efektlerini seç.
-Hafıza kayıtlarını yenilenen kart görünümünden incele, onayla ve düzenle.
-Nexus bir model sunucusuna bağlanır; bulut sohbet hizmeti değildir ve dil modeli içermez.
+Nexus hep elinin altında: üst kenardaki kompakt paneli aç, mini paneli sabitle ya da **Alt + Space** ile sohbeti aç. Vurgu rengini, yardımcıyı ve arayüz seslerini **Ayarlar**'dan seç.
 
-**0.3.0 Beta 3 · Windows kurulum paketi · Açık kaynak.**
-[NexusSetup.exe dosyasını indir](https://github.com/emiryigittt/nexus-local-ai-manager/releases/download/v0.3.0-beta.3/NexusSetup.exe)
-veya [sürüm sayfasını aç](https://github.com/emiryigittt/nexus-local-ai-manager/releases/tag/v0.3.0-beta.3).
-Kurulumu çalıştır ve Başlat menüsünden Nexus'u aç. Python veya terminal gerekmez.
-Çalışan Ollama, LM Studio veya llama.cpp sunucusuna bağlanıp modelini seç.
+**Dakikalar içinde başla:** Windows kurulum paketini indir, Nexus'u başlat, çalışan bir yerel model sunucusuna bağlan ve modelini seç. **Python veya terminal gerekmez.**
 
-Kurulum imzasızdır; Windows yayıncı uyarısı gösterebilir. Dosyayı sürümdeki
-`SHA256SUMS.txt` ile doğrulayabilirsin. Birleşik Windows uygulaması
-[GNU GPL v3](DISTRIBUTION_LICENSE.tr.md) kapsamında; eşleşen kaynak arşivleri ve
-bağımlılık bildirimleriyle sunulur. Nexus'un kendi kaynak kodu MIT lisansını korur.
-LLM, Whisper ve Supertonic ağırlıkları pakete dahil değildir; isteğe bağlı konuşma
-modelleri Ayarlar bölümünden açık bir işlemle hazırlanır.
-
-Ana pencere, ayarlar, hafıza, geçmiş, hakkında, ses durumu ve sistem tepsisi metinleri
-Türkçe ve İngilizceyi destekler; **Ayarlar → Genel → Dil** ile değiştirilir.
-Karşılama sihirbazı ve tanışma kendi çift dilli metinlerini kullanır.
-[Kurulum ve derleme rehberine](docs/WINDOWS_PREVIEW.tr.md) ve aşağıdaki sınırlara bak.
-
-**Ayarlar → Genel → Dil → Kaydet** (`Ctrl + ,`) üzerinden dili değiştirebilirsin.
-İlk açılış sihirbazı da dili seçip yerel modelini test etmeni sağlar.
-Yeniden başlatmak gerekmez.
-
-[Başlangıç](#başlangıç) · [Kullanım rehberi](docs/USER_GUIDE.tr.md) ·
-[Gizlilik](docs/PRIVACY.tr.md) · [Katkı](CONTRIBUTING.tr.md) · [Yol haritası — EN](ROADMAP.md)
+[Windows için beta indir](https://github.com/emiryigittt/nexus-local-ai-manager/releases/tag/v0.3.0-beta.3) · [Kurulum rehberi](docs/WINDOWS_PREVIEW.tr.md) · [Kullanım rehberi](docs/USER_GUIDE.tr.md) · [Gizlilik](docs/PRIVACY.tr.md) · [Katkı](CONTRIBUTING.tr.md)
 
 [Tüm belgeler — Türkçe / English](docs/INDEX.md)
+
+<sub>**Geçerli sürüm: 0.3.0 Beta 3.** Kurulum imzasızdır; Windows yayıncı uyarısı gösterebilir. İndirmeyi sürüm sayfasındaki SHA256 dosyasıyla doğrula. Nexus model sunucuna bağlanır; LLM içermez. Arayüz metinlerinin tamamı değil, bir bölümü çift dillidir; dil **Ayarlar → Genel → Dil** ile değiştirilir. Web veya üçüncü taraf araçları etkinleştirmeden önce aşağıdaki gizlilik ve güvenlik sınırlarını oku.</sub>
 
 ## Nexus'u 50 saniyede tanı
 

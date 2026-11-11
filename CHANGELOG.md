@@ -42,6 +42,11 @@ All notable changes to Nexus are documented here. The project follows
   pinned to its commit. A tag link there returns a tarball that the host regenerates,
   and the repository rename changed its bytes, so the recorded SHA-256 no longer
   matched a fresh download.
+- `README.tr.md` now opens with the same layout as `README.md`: one CI badge, the four
+  capability bullets and one link row, in place of the six-badge block and the
+  browser/Electron comparison table. Release number, download links and the
+  unsigned-installer warning are the same in both languages, and the Turkish page keeps
+  a one-line note that the interface is only partly bilingual.
 
 ### Verification
 
